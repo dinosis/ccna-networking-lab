@@ -1,0 +1,18 @@
+                         Internet
+                            |
+                    Head Office Router
+                            |
+                    Head Office Switch
+          __________________|_________________
+         |          |          |             |
+    Management    Sales      Servers       Finance
+                                            
+
+                      Site-to-Site Link
+                            |
+                       Café Router
+                            |
+                       Café Switch
+             _______________|_______________
+            |          |          |         |
+         Employees    POS      Guest Wi-Fi Cameras
