@@ -1,0 +1,36 @@
+# Basic LAN Troubleshooting
+
+-Exercise 1: Incorrect client IP address
+
+Employee-PC-1 was manually switched from DHCP to static IP address
+
+Incorrect IP configuration:
+
+- IP address: 192.168.20.1
+- Subnet Mask: 255.255.255.0
+- Default Gateway: 192.168.10.1
+
+Employee-PC-1 was unable to ping the router at 192.168.10.1
+However, Employee-PC-2 was still able to send and receive pakcets using ping at 192.168.10.1
+
+The other devices were functioning normally, which indicated that the problem was isolated to EMPLOYEE-PC-1.
+The IP configuration of EMPLOYEE-PC-1 was checked and compared with the working devices.
+EMPLOYEE-PC-1 was configured on the 192.168.20.0/24 network while the rest of the LAN was using 192.168.10.0/24. Therefore, EMPLOYEE-PC-1 had an IP address belonging to the wrong subnet.
+
+EMPLOYEE-PC-1 was changed back to DHCP.
+
+The router then assigned it a valid address from the 192.168.10.0/24 network.
+
+After switching back to DHCP, EMPLOYEE-PC-1 successfully pinged:
+192.168.10.1
+
+### Lesson Learned
+
+A problem affecting only one computer does not necessarily indicate a network-wide failure.
+
+When other devices are working correctly, checking the affected device's:
+
+- IP address
+- Subnet mask
+- Default gateway
+- DNS configuration
