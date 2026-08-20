@@ -34,3 +34,83 @@ When other devices are working correctly, checking the affected device's:
 - Subnet mask
 - Default gateway
 - DNS configuration
+
+
+## Exercise 2: Cable disconnected
+
+Employee-PC-1's cable has been disconnected from HQ-SW1.
+
+Employee-PC-1 is unable to reach the network. I reviewed the PC’s network configuration using ipconfig. It still showed the valid IP address 192.168.10.50, which was on the correct subnet.
+
+Pinging the router with ```ping 192.168.10.1``` resulted in Request timed out. 
+
+I then pinged the router from Employee-PC-2 and received successful replies. This indicated that the issue was isolated to Employee-PC-1 rather than affecting the entire network.
+
+On HQ-SW1, I ran ```show ip interface brief```. FastEthernet0/1 showed ```down/down```, indicating that the switch was not detecting an active physical connection on that port.
+
+I inspected the connection between Employee-PC-1 and HQ-SW1 and found that the cable was disconnected. After reconnecting it, the interface returned to ```up/up``` and Employee-PC-1 could successfully ping the router.
+
+
+### Lesson Learned
+
+A PC may still display a valid IP address even when it is not physically connected to the network.
+
+When other devices are working and the affected PC has a valid IP configuration, its cable, link indicators, and switch-port status should be checked. The switch interface status helps confirm whether a physical connection is active.
+
+## Exercise 3: Router interface shutdown
+
+
+The router interface connected to the switch was configured with the `shutdown` command.
+
+Each device was unable to ping the router using:
+
+```
+ping 192.168.10.1
+```
+
+The PCs could still communicate with each other because they were on the same subnet and connected through the network switch.
+
+In the HQ-R1 CLI, I ran:
+
+```
+show ip interface brief
+```
+
+`GigabitEthernet0/0` showed `administratively down/down`, indicating that the interface had been disabled.
+
+I then ran:
+
+```
+show running-config
+```
+
+The `shutdown` command appeared under `GigabitEthernet0/0`, confirming why the interface was disabled.
+
+I restored the interface using:
+
+```
+enable
+configure terminal
+interface gigabitEthernet0/0
+no shutdown
+end
+```
+
+The CLI reported that the interface and line protocol had changed state to up.
+
+I confirmed the repair by running:
+
+```
+show ip interface brief
+```
+
+`GigabitEthernet0/0` now showed `up/up`.
+
+Finally, I used `ping 192.168.10.1` from each PC and confirmed that every device could reach HQ-R1.
+
+### Lessons Learned
+
+When a router interface is disabled, devices cannot reach the router. However, devices on the same subnet can still communicate through the switch.
+
+`show ip interface brief` displays the interface’s current status, while `show running-config` reveals whether the interface was disabled using the `shutdown` command. Using `no shutdown` restored the interface and returned it to `up/up`.
+
