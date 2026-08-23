@@ -114,3 +114,61 @@ When a router interface is disabled, devices cannot reach the router. However, d
 
 `show ip interface brief` displays the interface’s current status, while `show running-config` reveals whether the interface was disabled using the `shutdown` command. Using `no shutdown` restored the interface and returned it to `up/up`.
 
+
+## Exercise 4: DHCP Pool Removed
+
+The router’s DHCP pool was removed using:
+
+```
+no ip dhcp pool HQ-LAN
+```
+
+I ran `ipconfig /all` on Employee-PC-1. It showed the address `169.254.136.153`, indicating that the PC requested a DHCP address but did not receive one.
+
+I checked another PC, which still displayed a valid `192.168.10.x` address. This did not prove that DHCP was working because the PC could still be using an unexpired lease.
+
+I forced Employee-PC-1 to request another address by selecting **Static** and then **DHCP**. The request failed again.
+
+I configured Employee-PC-1 with a temporary unused static address under `FastEthernet0`:
+
+* IP address: `192.168.10.50`
+* Subnet mask: `255.255.255.0`
+* Default gateway: `192.168.10.1`
+
+I successfully pinged `192.168.10.1` using the static address. This proved that the PC, cable, switch, and router interface were working and helped isolate the problem to DHCP.
+
+I ran `show ip interface brief` on HQ-R1. `GigabitEthernet0/0` showed `up/up`, confirming that the router’s LAN interface was operational.
+
+I ran `show ip dhcp binding`, but no DHCP bindings appeared.
+
+I then ran `show ip dhcp pool`. No pool information appeared, confirming that the router had no configured DHCP pool and identifying the root cause.
+
+I recreated the DHCP pool using:
+
+```
+enable
+configure terminal
+ip dhcp pool HQ-LAN
+network 192.168.10.0 255.255.255.0
+default-router 192.168.10.1
+end
+```
+
+I verified that DHCP was functioning by forcing Employee-PC-1 to request an address again.
+
+I ran `ipconfig /all` and confirmed that the PC received the valid address `192.168.10.50`.
+
+I pinged the router and another PC to confirm network connectivity.
+
+Finally, I ran `show ip dhcp binding` and confirmed that the new DHCP lease appeared.
+
+### Lessons Learned
+
+* Existing devices may continue working with unexpired leases when DHCP fails.
+* New and renewing devices experience the problem first.
+* A `169.254.x.x` address indicates that the client failed to obtain an address through DHCP.
+* Successful communication using a static address helps isolate the problem to DHCP.
+* `show ip interface brief` checks interface status, not DHCP status.
+* `show ip dhcp pool` displays configured DHCP pools and address availability.
+* `show ip dhcp binding` displays addresses currently leased to clients.
+
