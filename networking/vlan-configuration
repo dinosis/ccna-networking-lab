@@ -1,0 +1,40 @@
+# VLAN Segmentation and Inter-VLAN Routing
+
+## Objective
+
+Explain why the original LAN was divided into separate Employee, POS, and Guest networks.
+
+## VLAN Plan
+
+| VLAN | Name | Subnet | Gateway | Switch Ports |
+|---|---|---|---|---|
+| 10 | Employees | 192.168.10.0/24 | 192.168.10.1 | Fa0/1–Fa0/2 |
+| 20 | POS | 192.168.20.0/24 | 192.168.20.1 | Fa0/3 |
+| 30 | Guests | 192.168.30.0/24 | 192.168.30.1 | Fa0/4 |
+
+## Switch Configuration
+
+- VLAN creation
+- Access-port assignments
+- Router trunk configuration
+
+## Router Configuration
+
+- Router subinterfaces
+- VLAN gateways
+- DHCP pools
+
+## Guest Access Control
+
+- Guest ACL configuration
+- Why Guest traffic was blocked from Employees and POS
+
+## Verification
+
+- VLAN and trunk verification
+- DHCP address testing
+- Gateway testing
+- Inter-VLAN ping testing
+- Guest-isolation testing
+
+## Lessons Learned
