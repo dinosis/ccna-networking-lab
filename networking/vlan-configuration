@@ -146,3 +146,13 @@ Employee and POS devices communicated through inter-VLAN routing.
 Guest-PC-1 successfully reached 192.168.30.1.
 Guest-PC-1 could not reach the Employee or POS networks.
 ACL match counters confirmed that the denied traffic reached GUEST_FILTER.
+
+## Lessons Learned
+
+- VLANs divide one physical switch into separate logical networks.
+- Access ports carry traffic for one VLAN, while a trunk carries multiple VLANs.
+- Router subinterfaces provide each VLAN with its own default gateway.
+- Each subnet requires a matching DHCP pool.
+- Devices in different VLANs can communicate when inter-VLAN routing is configured.
+- ACL rule order and placement determine which traffic is permitted or denied.
+- ACL match counters help confirm that traffic is reaching the correct rule.
