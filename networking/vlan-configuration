@@ -2,7 +2,9 @@
 
 ## Objective
 
-Explain why the original LAN was divided into separate Employee, POS, and Guest networks.
+The original network placed the Employee, POS, and Guest devices on the same LAN. I divided the network into three VLANs to separate the devices by their purpose.
+
+Router-on-a-stick was configured to provide each VLAN with a gateway and inter-VLAN routing. Separate DHCP pools were configured, and an access control list was added to prevent the Guest VLAN from accessing the Employee and POS networks.
 
 ## VLAN Plan
 
@@ -14,27 +16,133 @@ Explain why the original LAN was divided into separate Employee, POS, and Guest 
 
 ## Switch Configuration
 
-- VLAN creation
-- Access-port assignments
-- Router trunk configuration
+I created and named three VLANs on HQ-SW1:
+
+```text
+vlan 10
+name EMPLOYEES
+exit
+
+vlan 20
+name POS
+exit
+
+vlan 30
+name GUESTS
+exit
+```
+
+I assigned each PC-facing port to the appropriate VLAN:
+
+```text
+interface range fastEthernet0/1 - 2
+switchport mode access
+switchport access vlan 10
+exit
+
+interface fastEthernet0/3
+switchport mode access
+switchport access vlan 20
+exit
+
+interface fastEthernet0/4
+switchport mode access
+switchport access vlan 30
+exit
+```
+
+I configured the connection between HQ-SW1 and HQ-R1 as a trunk:
+
+```text
+interface gigabitEthernet0/1
+switchport mode trunk
+switchport trunk allowed vlan 10,20,30
+no shutdown
+```
+
+I verified the configuration using `show vlan brief` and `show interfaces trunk`.
 
 ## Router Configuration
 
-- Router subinterfaces
-- VLAN gateways
-- DHCP pools
+I removed the IP address from the physical router interface because the VLAN gateways would be assigned to subinterfaces:
 
-## Guest Access Control
+```text
+interface gigabitEthernet0/0
+no ip address
+no shutdown
+exit
+```
 
-- Guest ACL configuration
-- Why Guest traffic was blocked from Employees and POS
+I created one subinterface and gateway for each VLAN:
+
+```text
+interface gigabitEthernet0/0.10
+encapsulation dot1Q 10
+ip address 192.168.10.1 255.255.255.0
+exit
+
+interface gigabitEthernet0/0.20
+encapsulation dot1Q 20
+ip address 192.168.20.1 255.255.255.0
+exit
+
+interface gigabitEthernet0/0.30
+encapsulation dot1Q 30
+ip address 192.168.30.1 255.255.255.0
+exit
+```
+
+I verified the subinterfaces using `show ip interface brief` and `show ip route`.
+
+## DHCP Configuration
+
+```
+ip dhcp excluded-address 192.168.10.1 192.168.10.49
+ip dhcp excluded-address 192.168.20.1 192.168.20.49
+ip dhcp excluded-address 192.168.30.1 192.168.30.49
+
+ip dhcp pool HQ-LAN
+network 192.168.10.0 255.255.255.0
+default-router 192.168.10.1
+exit
+
+ip dhcp pool POS-LAN
+network 192.168.20.0 255.255.255.0
+default-router 192.168.20.1
+exit
+
+ip dhcp pool GUEST-LAN
+network 192.168.30.0 255.255.255.0
+default-router 192.168.30.1
+exit```
+
+I verified the pools using show ip dhcp pool and confirmed the assigned addresses using show ip dhcp binding.
+
+## Guest access control
+
+I created an extended ACL to prevent Guest devices from accessing the Employee and POS networks while still allowing DHCP and other permitted traffic.
+
+```
+ip access-list extended GUEST_FILTER
+permit udp any eq 68 any eq 67
+deny ip 192.168.30.0 0.0.0.255 192.168.10.0 0.0.0.255
+deny ip 192.168.30.0 0.0.0.255 192.168.20.0 0.0.0.255
+permit ip 192.168.30.0 0.0.0.255 any
+exit
+
+interface gigabitEthernet0/0.30
+ip access-group GUEST_FILTER in
+exit```
+
+I verified that the ACL was attached using `show ip interface gigabitEthernet0/0.30` and checked its rules using `show access-lists GUEST_FILTER`.
 
 ## Verification
 
-- VLAN and trunk verification
-- DHCP address testing
-- Gateway testing
-- Inter-VLAN ping testing
-- Guest-isolation testing
-
-## Lessons Learned
+Employee devices received 192.168.10.x addresses.
+The POS device received a 192.168.20.x address.
+The Guest device received a 192.168.30.x address.
+Every device successfully reached its own default gateway.
+Employee and POS devices communicated through inter-VLAN routing.
+Guest-PC-1 successfully reached 192.168.30.1.
+Guest-PC-1 could not reach the Employee or POS networks.
+ACL match counters confirmed that the denied traffic reached GUEST_FILTER.
