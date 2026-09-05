@@ -156,3 +156,26 @@ ACL match counters confirmed that the denied traffic reached GUEST_FILTER.
 - Devices in different VLANs can communicate when inter-VLAN routing is configured.
 - ACL rule order and placement determine which traffic is permitted or denied.
 - ACL match counters help confirm that traffic is reaching the correct rule.
+
+## Wireless Guest Network
+
+I connected an AccessPoint-PT to HQ-SW1 using FastEthernet0/5. The switch port was configured as an access port in VLAN 30:
+
+```
+interface fastEthernet0/5
+switchport mode access
+switchport access vlan 30
+no shutdown
+```
+
+The access point was configured with the SSID HQ-GUEST using WPA2-PSK authentication and AES encryption. The password was intentionally excluded from this documentation.
+
+A WPC300N wireless adapter was installed in Guest-Laptop. After connecting to HQ-GUEST, the laptop received 192.168.30.51 through DHCP.
+
+Guest-Laptop could reach its gateway and other Guest devices but could not reach the Employee or POS networks.
+
+Guest-Laptop initially received an APIPA address because its DHCP request failed.
+
+The laptop showed that it was successfully associated with the access point. I then ran show vlan brief on HQ-SW1 and discovered that FastEthernet0/5 was still assigned to default VLAN 1.
+
+After assigning FastEthernet0/5 to VLAN 30, the laptop successfully received a valid 192.168.30.x DHCP address. This demonstrated that a successful Wi-Fi connection does not necessarily mean the device has access to the correct VLAN or DHCP server.

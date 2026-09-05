@@ -172,3 +172,42 @@ Finally, I ran `show ip dhcp binding` and confirmed that the new DHCP lease appe
 * `show ip dhcp pool` displays configured DHCP pools and address availability.
 * `show ip dhcp binding` displays addresses currently leased to clients.
 
+
+# VLAN Access Mode
+
+Employee-PC-2 was reconfigured to VLAN 20 instead of VLAN 10. Therefore unable to communicate with the other computers on the same VLAN.
+
+I ran `ipconfig` on Employee-PC-2 and it showed an IP of 192.168.10.50 which is the correct subnet. An IP address does not reveal switch-port VLAN membership.
+
+Testing with `ping` confirmed that the PC could not reach its intended gateway or another Employee device. `show vlan brief` and `show interfaces fastEthernet0/2 switchport` revealed that FastEthernet0/2 was assigned to the wrong VLAN.
+
+Reassigning FastEthernet0/2 to VLAN 10 restored communication with the Employee network. 
+
+I ran `ping 192.168.10.1` and `ping 192.168.10.51` to verify if Employee-PC-2 could communicate with both devices within the same VLAN but I received a "request timed out" error. 
+
+I went into the HQ-SW1 CLI and ran `show vlan brief` showing that Fa0/2 was in the 20 POS section instead of the 10 Employees section. I then ran `show interfaces fastEthernet0/2 switchport` and it showed under Access Mode VLAN: 10 POS confirming that Employee-PC-2's VLAN was incorrectly configured.
+
+I ran:
+
+```
+enable
+configure terminal
+interface fastEthernet0/2
+switchport access vlan 10
+end
+```
+I retested to confirm that Employee-PC-2 was now in the VLAN 10. I ran `show vlan brief` showing that Fa0/2 was in the Employees section. I then ran `show interfaces fastEthernet0/2 switchport` showing that Access Mode VLAN: 10 Employees.
+
+From Employee-PC-2 I ran `ping 192.168.10.1` and `ping 192.168.10.51` both received successful packets transmission indicating that communication and configuration was correctly reconfigured.
+
+## Lessons Learned
+
+
+A PC can retain a valid IP address from an unexpired DHCP lease even when its switch port is assigned to the wrong VLAN. Employee-PC-2 still had a valid `192.168.10.x` address, but its traffic was being placed in VLAN 20.
+
+Testing with `ping` confirmed that the PC could not reach its intended gateway or another Employee device. `show vlan brief` and `show interfaces fastEthernet0/2 switchport` revealed that FastEthernet0/2 was assigned to the wrong VLAN.
+
+Reassigning FastEthernet0/2 to VLAN 10 restored communication with the Employee network.
+By checking if Employee-PC-2 can establish communication with ping I saw that packets were not being sent or received. I then went to the HQ-SW1 to verify the PCs VLAN configuration and it showed that Employee-PC-2 was in fact not in the correct VLAN.
+
+Once Employee-PC-2 was reconfigured to be in the correct VLAN and retested, communication was re-established with the other devices in the Employees VLAN. 
