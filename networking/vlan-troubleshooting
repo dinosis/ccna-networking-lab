@@ -1,0 +1,52 @@
+# Exercise 2: Guest VLAN Trunk Malfunction
+
+The trunk’s allowed VLAN list was altered to include only VLANs 10 and 20, excluding VLAN 30.
+
+Guest-PC and Guest-Laptop could still communicate with each other because both devices were in VLAN 30 and the `192.168.30.0/24` subnet. Their traffic was switched locally and did not need to pass through the router. However, they could not reach their default gateway, `192.168.30.1`.
+
+POS-PC could reach its default gateway, and the Employee PCs could also reach their default gateway. This indicated that VLANs 10 and 20 were still operating correctly and that the problem was isolated to VLAN 30.
+
+On HQ-SW1, I ran:
+
+```text
+show vlan brief
+```
+
+This confirmed that the Guest ports were still assigned to VLAN 30.
+
+I then ran:
+
+```text
+show interfaces gigabitEthernet0/1 switchport
+```
+
+The output showed that only VLANs 10 and 20 were allowed across the trunk. This confirmed that VLAN 30 still existed on HQ-SW1 but was missing from the trunk’s allowed VLAN list.
+
+I restored VLAN 30 to the trunk using:
+
+```text
+enable
+configure terminal
+interface gigabitEthernet0/1
+switchport trunk allowed vlan 10,20,30
+end
+```
+
+I ran `show interfaces gigabitEthernet0/1 switchport` again and confirmed that VLANs 10, 20, and 30 were now allowed across the trunk.
+
+I also ran `show vlan brief` and confirmed that the Guest access ports remained correctly assigned to VLAN 30.
+
+Finally, I ran `ping 192.168.30.1` from Guest-PC and Guest-Laptop. Both devices received successful replies, confirming that their connection to the router had been restored.
+
+## Lessons Learned
+
+Devices in the same VLAN and subnet can communicate locally through a switch even when their VLAN is not allowed across the router trunk.
+
+When VLAN 30 was removed from the trunk, Guest devices could still communicate with each other but could not reach their default gateway or obtain new DHCP leases.
+
+VLANs 10 and 20 continued operating because they remained allowed across the trunk. This helped isolate the problem specifically to VLAN 30.
+
+`show vlan brief` verifies that VLANs exist and that access ports are assigned correctly. `show interfaces gigabitEthernet0/1 switchport` displays detailed information about the trunk, including which VLANs are allowed.
+
+Restoring VLAN 30 to the trunk re-established communication between the Guest network and its router gateway.
+
