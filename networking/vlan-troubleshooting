@@ -50,3 +50,96 @@ VLANs 10 and 20 continued operating because they remained allowed across the tru
 
 Restoring VLAN 30 to the trunk re-established communication between the Guest network and its router gateway.
 
+## Exercise 3: Encapsulation misconfiguration
+
+
+VLAN 20 was misconfigured with a VLAN ID of 25 instead of 20 on the router subinterface. POS-PC was unable to reach its default gateway at `192.168.20.1`.
+
+However, Employee-PCs on VLAN 10 and Guest devices on VLAN 30 were able to reach their default gateways.
+
+In HQ-R1’s CLI, I ran `show ip interface brief`, which showed that `GigabitEthernet0/0.20` was `up/up`. This indicated that the subinterface was operational, but it did not confirm that the encapsulation VLAN ID was correct.
+
+I then ran `show interfaces gigabitEthernet0/0.20`. A few lines down, the encapsulation VLAN ID was 25 when it should have displayed 20.
+
+I ran `show running-config`, which showed the following configuration under `GigabitEthernet0/0.20`:
+
+```
+encapsulation dot1Q 25
+```
+
+This also indicated that VLAN 20’s encapsulation was misconfigured.
+
+On HQ-SW1, I ran `show vlan brief`, which showed that `FastEthernet0/3` was correctly assigned to VLAN 20.
+
+I then ran `show interfaces trunk`, which showed that the allowed VLANs were 10, 20, and 30. This indicated that VLAN 20 was allowed across the trunk and that the trunk configuration was not causing the problem.
+
+I reconfigured `GigabitEthernet0/0.20` on HQ-R1:
+
+```
+enable
+configure terminal
+interface gigabitEthernet0/0.20
+encapsulation dot1Q 20
+end
+```
+
+To verify that the encapsulation was the issue, I ran `show interfaces gigabitEthernet0/0.20`, which now displayed an encapsulation VLAN ID of 20.
+
+I then ran `show running-config`, which showed the following correct configuration:
+
+```
+interface gigabitEthernet0/0.20
+encapsulation dot1Q 20
+```
+
+Finally, I ran `ping 192.168.20.1` from POS-PC and received successful replies. This indicated that VLAN 20 was functioning again.
+
+HQ-SW1 could now send POS traffic across the trunk with VLAN tag 20. HQ-R1 received that traffic on `GigabitEthernet0/0.20`, which was configured to accept VLAN tag 20, and the gateway could reply.
+
+## Lessons Learned
+
+I learned how data is transmitted from a PC on a VLAN through its switch port and then to the router.
+
+POS-PC sends untagged traffic to `FastEthernet0/3`. HQ-SW1 associates the traffic with VLAN 20 because `FastEthernet0/3` is configured as a VLAN 20 access port.
+
+When the traffic crosses the trunk, HQ-SW1 adds VLAN tag 20. The router checks that tag and passes the traffic to the subinterface configured with `encapsulation dot1Q 20`. The gateway can then process the traffic and reply.
+
+By testing pings from devices on each VLAN, I could isolate which VLAN was affected. Once I narrowed the problem down to VLAN 20, I investigated its switch and router configuration.
+
+`show ip interface brief` showed that the subinterface was `up/up`, but this did not prove that its encapsulation was correct. `show interfaces gigabitEthernet0/0.20` and `show running-config` revealed that the router expected VLAN tag 25 while the switch was sending VLAN tag 20.
+
+I checked the switch’s access-port and trunk configurations and confirmed that VLAN 20 was assigned to the correct port and allowed across the trunk. Comparing this with the router’s encapsulation configuration revealed the mismatch and provided the clearest clue to the cause of the problem.
+
+## Exercise 4: incorrect DHCP default router
+
+The default router configuration for VLAN 20 was changed to 192.168.20.254.
+
+POS-PC was still able to reach 192.168.20.1. However, it is unable to reach Employee-PCs at 192.168.10.50 and 192.168.10.51 and results in a failed transmission. 
+
+I ran `ipconfig /all` and the default router was 192.168.20.254 instead of 192.168.20.1. As a final check I ran `show running-config` confirming the default gateway was set to 192.168.20.254.
+
+On HQ-R1 I ran:
+
+```
+enable
+configure terminal
+ip dhcp pool POS-LAN
+no default-router 192.168.20.254
+default-router 192.168.20.1
+end
+```
+I renewed DHCP by selecting static and then again to DHCP in POS-PCs config settings to get the updated default gateway.
+
+To confirm that the default gateway is now correctly configured I once again ran `ipconfig /all` from POS-PC showing that the default gateway is 192.168.20.1. I then ran `ping 192.168.20.1` and `ping 192.168.10.50 which resulted in successful replies. 
+
+The Guest-PCs are still unable to reach POS-PC and Employee-PCs since the GUEST-FILTER ACL is still configured to block traffic.
+
+## Lessons Learned
+
+
+I learned that even when a default gateway is incorrectly configured, a PC can still send traffic to devices on the same subnet. This traffic is forwarded by the switch and does not need to be routed through the default gateway.
+
+In this exercise, POS-PC could still ping `192.168.20.1` because that address was in the same subnet. Although `192.168.20.1` belongs to the router, POS-PC reached it as a local destination rather than using its configured default gateway.
+
+When a PC is trying to reach a device on a different subnet, it must have the correct default gateway. The traffic is sent to the router, which forwards it to the intended subnet. Since POS-PC had the incorrect gateway of `192.168.20.254`, it could not reach the Employee-PCs until the gateway was corrected.
+
