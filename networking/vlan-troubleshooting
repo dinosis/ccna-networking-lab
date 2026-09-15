@@ -143,3 +143,145 @@ In this exercise, POS-PC could still ping `192.168.20.1` because that address wa
 
 When a PC is trying to reach a device on a different subnet, it must have the correct default gateway. The traffic is sent to the router, which forwards it to the intended subnet. Since POS-PC had the incorrect gateway of `192.168.20.254`, it could not reach the Employee-PCs until the gateway was corrected.
 
+## Exercise 5: Missing ACL Permit Rule
+
+The `GUEST_FILTER` ACL for the Guest VLAN was altered, and the permit rule for any remaining destinations was removed. Because of this, the Guest devices could not reach the router or other routed destinations unless the traffic was permitted by an earlier rule, such as DHCP.
+
+Guest-PC was still able to reach Guest-Laptop because they are in the same subnet. However, Guest-PC and Guest-Laptop could not reach HQ-R1 at `192.168.30.1`.
+
+I ran:
+
+```
+show ip interface gigabitEthernet0/0.30
+```
+
+The output showed:
+
+```
+Inbound access list is GUEST_FILTER
+```
+
+This confirmed that the ACL was still attached to the Guest subinterface.
+
+I then ran:
+
+```
+show access-lists GUEST_FILTER
+```
+
+I could see the DHCP permit rule and two rules denying traffic from `192.168.30.0/24` to the Employee and POS subnets. These deny rules were correct because the Guest subnet should remain separated from the other two subnets.
+
+However, there was no final rule permitting Guest traffic to other destinations. Since no permit rule matched traffic going to `192.168.30.1`, it reached the implicit deny at the end of the ACL and was blocked.
+
+I added the missing ACL rule on HQ-R1:
+
+```
+enable
+configure terminal
+ip access-list extended GUEST_FILTER
+40 permit ip 192.168.30.0 0.0.0.255 any
+end
+```
+
+To confirm the rule was added, I ran:
+
+```
+show access-lists GUEST_FILTER
+```
+
+The new permit rule appeared at the bottom of the written list, after the two deny rules. This meant that Guest traffic not blocked by an earlier rule would be permitted before reaching the implicit deny.
+
+I ran `ping 192.168.30.1` from Guest-PC and Guest-Laptop. Both devices successfully reached the router.
+
+I also confirmed that Guest devices still could not reach the Employee or POS devices. This showed that the two deny rules were still working correctly.
+
+## Lessons Learned
+
+Although devices on the same subnet can communicate with each other, that does not mean they can reach the router or the rest of the network. Guest-PC and Guest-Laptop could communicate through the switch without their traffic being checked by the router’s ACL.
+
+When Guest traffic needed to reach the router, it entered `GigabitEthernet0/0.30` and was checked by `GUEST_FILTER`.
+
+I learned that every ACL has an implicit deny rule at the end, even though it does not appear under `show access-lists`. If traffic does not match any of the written permit or deny rules, the implicit deny blocks it.
+
+ACL rules are processed from top to bottom, and the first matching rule decides what happens to the traffic. Guest traffic going to the Employee or POS subnet matches one of the deny rules and is blocked. Traffic going to `192.168.30.1` does not match those deny rules, so it continues to sequence 40 and is permitted.
+
+The general permit rule must be placed after the two deny rules. If it were placed before them, Guest traffic would match the permit first and would be allowed to reach the Employee and POS subnets.
+
+## Exercise 6: ACL Rules in the Wrong Order
+
+The ACL rules were configured in the wrong order. The permit rule allowing traffic from `192.168.30.0/24` to any destination was placed above the two deny rules that prevent Guest traffic from reaching the Employee and POS subnets.
+
+I was able to ping PCs on the Employee and POS VLANs from the Guest devices. I could also reach the default gateways for those VLANs at `192.168.10.1` and `192.168.20.1`.
+
+The Guest subnet should not be able to reach the Employee or POS subnets, so this showed that the ACL was not filtering the traffic correctly.
+
+I ran:
+
+```
+show access-lists GUEST_FILTER
+```
+
+The output showed that this permit rule was above the two deny rules:
+
+```
+15 permit ip 192.168.30.0 0.0.0.255 any
+```
+
+The deny rules below it were supposed to block traffic from `192.168.30.0/24` to `192.168.10.0/24` and `192.168.20.0/24`.
+
+Since ACLs are processed from top to bottom, Guest traffic matched the permit rule first. Once the traffic matched this rule, the router stopped checking the ACL and never reached the two deny rules. This allowed the Guest devices to reach the other subnets.
+
+I reconfigured the ACL on HQ-R1:
+
+```
+enable
+configure terminal
+ip access-list extended GUEST_FILTER
+no 15
+40 permit ip 192.168.30.0 0.0.0.255 any
+end
+```
+
+I then ran:
+
+```
+show access-lists GUEST_FILTER
+```
+
+The permit rule now appeared as the fourth rule. The DHCP permit was first, followed by the two deny rules, and then the general permit rule.
+
+The order was now:
+
+```
+10 permit DHCP traffic
+20 deny Guest traffic to the Employee subnet
+30 deny Guest traffic to the POS subnet
+40 permit remaining Guest traffic
+```
+
+I tested the configuration from Guest-PC and Guest-Laptop by pinging:
+
+```
+ping 192.168.10.50
+ping 192.168.10.1
+ping 192.168.20.50
+ping 192.168.20.1
+ping 192.168.30.1
+```
+
+I also tested communication between Guest-PC and Guest-Laptop.
+
+The Guest devices could no longer reach devices or gateways in the Employee and POS subnets. However, they could still reach each other and their own default gateway at `192.168.30.1`.
+
+This confirmed that the ACL was working correctly again.
+
+## Lessons Learned
+
+I learned that ACL rules are processed from top to bottom. The first rule that matches the traffic is used, and the router skips every rule that follows it.
+
+In this exercise, Guest traffic was permitted to reach the Employee and POS subnets even though deny rules were in place. This happened because the general permit rule appeared before the two deny rules. The traffic matched the permit rule first, so the deny rules were never checked.
+
+After moving the permit rule below the two deny rules, traffic going to the Employee or POS subnet matched the correct deny rule and was dropped by the router.
+
+Guest traffic going to other allowed destinations did not match the two deny rules, so it continued to the general permit rule and was allowed. This is why the Guest devices could still reach their own gateway while remaining separated from the Employee and POS subnets.
+
