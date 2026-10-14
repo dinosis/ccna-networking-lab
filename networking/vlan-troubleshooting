@@ -285,3 +285,115 @@ After moving the permit rule below the two deny rules, traffic going to the Empl
 
 Guest traffic going to other allowed destinations did not match the two deny rules, so it continued to the general permit rule and was allowed. This is why the Guest devices could still reach their own gateway while remaining separated from the Employee and POS subnets.
 
+## Passive WAN Interface
+
+The WAN interface on Phyllo-R1 was accidentally made passive.
+
+Phyllo-PC was able to reach its default gateway at `192.168.50.1`.
+
+Phyllo-R1 was also able to ping HQ-R1’s WAN interface at `10.0.0.1` from its own directly connected WAN interface at `10.0.0.2`.
+
+However, Phyllo-PC was unable to successfully ping the HQ VLAN 10 gateway at `192.168.10.1`.
+
+Since the static routes were removed and the network now uses OSPF, these ping results suggested an issue with OSPF. The local gateway and directly connected WAN interface were still reachable, showing that the LAN, WAN connection, and interface IP addresses were working.
+
+I ran `show ip interface brief` and confirmed that `GigabitEthernet0/0` was still `up/up`.
+
+I then ran:
+
+```
+show ip ospf interface gigabitEthernet0/0
+```
+
+The output displayed `No Hellos (Passive interface)`, showing that the WAN interface was configured as passive.
+
+I also ran `show ip ospf neighbor`, which returned no results. This confirmed that Phyllo-R1 had no OSPF neighbor relationship with HQ-R1.
+
+I ran `show ip route ospf`, which also returned no results, confirming that Phyllo-R1 had not learned any remote routes through OSPF.
+
+On Phyllo-R1, I restored OSPF communication using:
+
+```
+configure terminal
+router ospf 1
+no passive-interface gigabitEthernet0/0
+end
+```
+
+I reran the verification commands. `show ip ospf neighbor` now displayed HQ-R1’s router ID of `1.1.1.1` in the `FULL` state.
+
+`show ip route ospf` displayed the remote networks learned through OSPF.
+
+The interface output no longer displayed `No Hellos`. It instead showed a Hello interval of 10 seconds, indicating that OSPF Hello messages were active on the WAN interface again.
+
+Lastly, I repeated the original ping tests. Phyllo-PC could still reach its local gateway, Phyllo-R1 could reach `10.0.0.1`, and Phyllo-PC could now successfully reach the VLAN 10 gateway at `192.168.10.1`.
+
+## Lessons Learned
+
+A directly connected WAN interface can still send regular IP traffic even when it is configured as passive in OSPF. Making an interface passive does not shut down the interface or block normal traffic.
+
+However, a passive interface does not send OSPF Hello messages. When the WAN interface was made passive, Phyllo-R1 and HQ-R1 could no longer maintain their OSPF neighbor relationship. As a result, Phyllo-R1 stopped learning routes to the remote networks.
+
+A passive setting is useful on LAN interfaces where we want to advertise the LAN but do not want to form OSPF neighbor relationships with devices inside it. The WAN interface between two OSPF routers must remain non-passive so the routers can exchange Hello messages and routing information.
+
+## Missing LAN Advertisement
+
+Phyllo-R1 was configured to stop advertising its `192.168.50.0/24` LAN through OSPF.
+
+Phyllo-PC was unable to reach PCs on VLAN 10, with the ping results returning `Request timed out`.
+
+The timeout did not prove exactly where the traffic failed, but Phyllo-R1 still had OSPF routes toward the other VLANs. This suggested that the request could be sent toward HQ but there might be no return route back to Phyllo-PC.
+
+On Phyllo-R1, I ran:
+
+```
+show ip ospf neighbor
+show ip route ospf
+```
+
+`show ip ospf neighbor` showed HQ-R1’s router ID of `1.1.1.1` in the `FULL` state. This confirmed that the OSPF neighbor relationship across the WAN was still working.
+
+`show ip route ospf` showed that Phyllo-R1 had learned routes to the other networks. This meant Phyllo-R1 still knew where to send traffic toward HQ and LGC.
+
+Next, I ran `show ip route ospf` on HQ-R1. It showed the `192.168.60.0/24` LGC network, but it did not show the `192.168.50.0/24` Phyllo network.
+
+This confirmed that HQ-R1 did not have a route back to Phyllo-PC. The ping request could travel toward VLAN 10, but HQ-R1 could not route the reply back to `192.168.50.0/24`.
+
+As a final check, I ran:
+
+```
+show ip ospf interface brief
+```
+
+On Phyllo-R1, it showed the WAN interface with the address `10.0.0.2`, but the LAN interface with `192.168.50.1` was missing. This indicated that the Phyllo LAN interface was not participating in OSPF.
+
+I restored the LAN advertisement using:
+
+```
+configure terminal
+router ospf 1
+network 192.168.50.0 0.0.0.255 area 0
+end
+```
+
+I reran `show ip ospf interface brief`, which now displayed the LAN interface with the address `192.168.50.1`.
+
+I also ran `show ip protocols`. Under `Routing for Networks`, it now displayed:
+
+```
+192.168.50.0 0.0.0.255 area 0
+```
+
+On HQ-R1, `show ip route ospf` now displayed both the `192.168.50.0/24` Phyllo network and the `192.168.60.0/24` LGC network.
+
+Finally, I successfully pinged the VLAN 10 default gateway from Phyllo-PC, confirming that the configuration was repaired.
+
+## Lessons Learned
+
+Removing a LAN from OSPF does not necessarily break the WAN neighbor relationship. Phyllo-R1 and HQ-R1 remained in the `FULL` state because their OSPF relationship was formed through the WAN interfaces.
+
+A `FULL` neighbor state does not prove that every LAN is being advertised. Phyllo-R1 still learned routes to the other networks, but HQ-R1 did not know how to return traffic to `192.168.50.0/24`.
+
+For devices on different LANs to communicate, routes must exist in both directions. The router must include its LAN interface in OSPF so that the connected LAN can be advertised to the other routers.
+
+The LAN interface can remain passive because it does not need to form OSPF neighbor relationships with PCs. As long as it is included in OSPF, its network can still be advertised through the WAN neighbor.
