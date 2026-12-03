@@ -41,7 +41,7 @@ Some examples include:
 
 This is the current state of my network in Cisco Packet Tracer.
 
-![Network Topology](diagrams/current-network-topology.png)
+![Network Topology](diagrams/topology.png)
 
 ## Tools
 
