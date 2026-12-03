@@ -37,6 +37,12 @@ Some examples include:
 - Network connectivity issues
 - Incorrect OSPF configurations
 
+## Network Topology
+
+This is the current state of my network in Cisco Packet Tracer.
+
+![Network Topology](diagrams/current-network-topology.png)
+
 ## Tools
 
 - Cisco Packet Tracer
