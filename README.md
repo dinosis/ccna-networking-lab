@@ -39,6 +39,12 @@ This is the current state of my network in Cisco Packet Tracer.
 
 ![Network Topology](diagrams/topology.png)
 
+## Packet Tracer File
+
+The Packet Tracer file contains my current network configuration and can be downloaded to explore the network.
+
+[Download Packet Tracer Project](packet-tracer.pkt)
+
 ## Tools
 
 - Cisco Packet Tracer
