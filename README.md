@@ -42,6 +42,7 @@ This is the current state of my network in Cisco Packet Tracer.
 ## Packet Tracer File
 
 The Packet Tracer file contains my current network configuration and can be downloaded to explore the network.
+The project file can be downloaded and opened using Cisco Packet Tracer.
 
 [Download Packet Tracer Project (.pkt)](https://raw.githubusercontent.com/dinosis/ccna-networking-lab/main/packet-tracer.pkt)
 
