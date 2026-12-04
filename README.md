@@ -43,7 +43,7 @@ This is the current state of my network in Cisco Packet Tracer.
 
 The Packet Tracer file contains my current network configuration and can be downloaded to explore the network.
 
-[Download Packet Tracer Project](packet-tracer.pkt)
+[Download Packet Tracer Project](packet-tracer.pkt?raw=true)
 
 ## Tools
 
