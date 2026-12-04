@@ -8,34 +8,30 @@ The project originally started as a small network for a café business. As I lea
 
 I'm using Cisco Packet Tracer to configure devices, test network connectivity, troubleshoot problems and become more comfortable with Cisco IOS commands.
 
-## Topics covered so far
+## Networking Labs
 
-- Basic network configuration
-- IP addressing and subnetting
-- ARP and MAC address tables
-- VLANs and trunking
-- Inter-VLAN routing
-- DHCP
-- Access Control Lists (ACLs)
-- CDP and LLDP
-- Spanning Tree Protocol (STP)
-- PortFast and BPDU Guard
-- EtherChannel and LACP
-- Static routing
-- OSPF
-- Port security
+- [01 - Basic LAN Configuration](labs/01-basic-lan.md)
+- [02 - VLANs and Inter-VLAN Routing](labs/02-vlans-and-routing.md)
+- [03 - DHCP and ACLs](labs/03-dhcp-and-acls.md)
+- [04 - Wireless Networking](labs/04-wireless-network.md)
+- [05 - Switching, CDP and LLDP](labs/05-switching-cdp-lldp.md)
+- [06 - Spanning Tree Protocol](labs/06-spanning-tree.md)
+- [07 - EtherChannel and LACP](labs/07-etherchannel.md)
+- [08 - WAN and Static Routing](labs/08-wan-and-static-routing.md)
+- [09 - OSPF](labs/09-ospf.md)
 
-## Troubleshooting
+## Troubleshooting Exercises
 
-Throughout the project, I've also been practicing troubleshooting by creating different network problems and trying to identify and resolve them.
+Throughout this project, I've intentionally created network problems to practice identifying, isolating and resolving issues.
 
-Some examples include:
+Each exercise documents my troubleshooting process, the commands I used, how I resolved the issue and what I learned.
 
-- Incorrect IP addresses and subnet configurations
-- DHCP configuration issues
-- Disabled router interfaces
-- Network connectivity issues
-- Incorrect OSPF configurations
+- [Basic LAN Troubleshooting](troubleshooting/01-basic-lan.md)
+- [VLAN and Trunking Issues](troubleshooting/02-vlans-and-trunking.md)
+- [DHCP Issues](troubleshooting/03-dhcp.md)
+- [Access Control List Issues](troubleshooting/04-acls.md)
+- [OSPF Routing Issues](troubleshooting/05-ospf.md)
+
 
 ## Network Topology
 
