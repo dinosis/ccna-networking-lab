@@ -63,7 +63,17 @@ show ip route
 
 The relevant interfaces were up/up. HQ-R1 and EDGE-R1 both had their static default routes installed, and EDGE-R1 had the summary route back toward the internal networks.
 
-End-to-end connectivity tests are still to be documented. The branch routers' default routes have not yet been checked in this review.
+I generated traffic from the Employee and POS networks by pinging the simulated Internet-Server:
+
+```
+ping 198.51.100.10
+```
+
+On EDGE-R1, the NAT translation table showed ICMP translations from 192.168.10.52 and 192.168.20.50 to the Internet-Server. Both internal addresses were translated to 203.0.113.2.
+
+From Internet-Server, I also opened http://203.0.113.3 in the web browser and successfully reached the internal web server through static NAT. This confirmed connectivity for the HTTP test between the external and internal networks.
+
+The outbound ping reply results and the branch routers' default routes still need to be confirmed. See [Lab 11](11-nat-and-pat.md) for the NAT and ACL verification.
 
 ## What I Learned
 
