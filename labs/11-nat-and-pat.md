@@ -66,20 +66,52 @@ This ACL filters traffic destined for the published server address. It is not a 
 
 I confirmed the NAT interface roles, overload rule, static mapping and inbound ACL in the running configuration.
 
-The next step is to document the results of these tests:
+### PAT Testing
 
-- Ping Internet-Server (198.51.100.10) from two internal PCs.
-- Check the NAT translations and statistics on EDGE-R1 while generating traffic.
-- From Internet-Server, open http://203.0.113.3 and test a ping to 203.0.113.3.
-- Check the INTERNET_IN ACL match counters.
+I generated ICMP traffic from two internal PCs by pinging Internet-Server:
+
+```
+ping 198.51.100.10
+```
+
+On EDGE-R1, I ran:
 
 ```
 show ip nat translations
 show ip nat statistics
-show access-lists INTERNET_IN
 ```
 
-The expected result is that the internal PCs share 203.0.113.2 for PAT, the external server can access the published web page over HTTP if the web service is enabled, and the ping to 203.0.113.3 is blocked by the ACL. These test results are not yet documented.
+The translation table showed the following address mappings:
+
+| Inside local | Inside global | Type |
+| --- | --- | --- |
+| 192.168.20.50 | 203.0.113.2 | PAT (ICMP) |
+| 192.168.10.52 | 203.0.113.2 | PAT (ICMP) |
+| 192.168.70.10 | 203.0.113.3 | Static NAT |
+
+Both internal PCs were translated to the same external IP address. The ICMP entries had different identifiers, which allowed the router to distinguish the translations.
+
+The NAT statistics showed one static translation, four active dynamic translations and four expired translations. Dynamic entries can expire, which explains why the statistics showed fewer active entries than the earlier translation table.
+
+The translation table confirmed that outgoing ICMP traffic was being translated. The ping reply results still need to be confirmed.
+
+### Static NAT and Inbound ACL Testing
+
+From Internet-Server, I opened the web browser and entered:
+
+```
+http://203.0.113.3
+```
+
+The internal web page loaded successfully through the static NAT mapping. I then ran:
+
+```
+ping 203.0.113.3
+```
+
+The ping failed as expected. The inbound ACL permits HTTP traffic to the published address but denies other IP traffic to that address.
+
+These tests showed that the web server could be accessed over HTTP from the simulated internet while ICMP traffic to its published address was blocked. The ACL match counters can also be checked using `show access-lists INTERNET_IN`, but they have not yet been recorded.
 
 ## What I Learned
 
