@@ -13,12 +13,22 @@ This document lists the IPv4 and currently reviewed IPv6 addressing used in my P
 | 50 | Phyllo branch | 192.168.50.0/24 | PHYLLO-R1 Gi0/1: 192.168.50.1 | N/A |
 | 60 | LGC branch | 192.168.60.0/24 | LGC-R1 Gi0/1: 192.168.60.1 | N/A |
 | 70 | SERVERS | 192.168.70.0/24 | HQ-R1 Gi0/0.70: 192.168.70.1 | Fa0/8-9 |
-| 80 | HSRP-LAB | 192.168.80.0/24 | HQ-R1 Gi0/0.80: 192.168.80.2 | Fa0/10 |
+| 80 | HSRP-LAB | 192.168.80.0/24 | HQ-R1 Gi0/0.80: 192.168.80.2; HQ-R2 Gi0/0.80: 192.168.80.3 | Fa0/10 |
 | 99 | EDGE-TRANSIT | 172.16.99.0/30 | HQ-R1 Gi0/0.99: 172.16.99.1 | Fa0/7 |
 
-The router interface addresses are listed rather than assuming that every address is a client default gateway. The HSRP virtual IP configured on HQ-R1 is 192.168.80.1 (group 80). The HQ-R2 address and HSRP operational state still need to be confirmed. VLAN 99 is used for transit between HQ-R1 and EDGE-R1.
+The router interface addresses are listed rather than assuming that every address is a client default gateway. The HSRP virtual gateway is 192.168.80.1 (group 80). Both routers are configured with this virtual address. VLAN 99 is used for transit between HQ-R1 and EDGE-R1.
 
 Branch LAN interface details are from the earlier WAN and OSPF labs. The branch subnets and WAN next hops are still present in HQ-R1's routing table.
+
+## HSRP Addressing (VLAN 80)
+
+| Device / purpose | IP address | Notes |
+| --- | --- | --- |
+| Virtual default gateway | 192.168.80.1 | HSRP group 80 |
+| HQ-R1 Gi0/0.80 | 192.168.80.2/24 | Preferred active router, priority 110, preempt enabled |
+| HQ-R2 Gi0/0.80 | 192.168.80.3/24 | Standby router under normal operation, priority 100, preempt enabled |
+
+The virtual gateway remained reachable after HQ-R1's VLAN 80 subinterface was disabled and HQ-R2 took over. The exact final client IP configuration and the router roles after the latest recovery still need to be confirmed. HQ-R2 has no configured routes to remote networks.
 
 ## WAN and Transit Networks
 
@@ -70,7 +80,7 @@ IPv6 unicast routing is enabled on HQ-R1. These are the IPv6 addresses shown in 
 
 ## Still to Confirm
 
-- HQ-R2 interface address, HSRP state and test PC gateway.
+- HSRP-PC final IP settings and router roles after the latest failover test.
 - Switch management addresses.
 - Wireless controller, access point and network controller addressing.
 - Branch DHCP settings, default routes and IPv6 addresses.
