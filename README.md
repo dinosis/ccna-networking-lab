@@ -24,6 +24,7 @@ I'm using Cisco Packet Tracer to configure devices, test network connectivity, t
 - [12 - Network Services](labs/12-network-services.md)
 - [13 - Network Management](labs/13-network-management.md)
 - [14 - HSRP and Gateway Redundancy](labs/14-hsrp.md)
+- [15 - Wireless LAN Controller](labs/15-wireless-lan-controller.md)
 
 ## Troubleshooting Exercises
 
