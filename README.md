@@ -26,7 +26,8 @@ I'm using Cisco Packet Tracer to configure devices, test network connectivity, t
 - [14 - HSRP and Gateway Redundancy](labs/14-hsrp.md)
 - [15 - Wireless LAN Controller](labs/15-wireless-lan-controller.md)
 - [16 - Network Automation and Network Controller](labs/16-network-automation.md)
-
+- [17 - IPv6 Addressing and SLAAC](labs/17-ipv6-and-slaac.md)
+- [18 - OSPFv3](labs/18-ospfv3.md)
 
 ## Troubleshooting Exercises
 
@@ -41,7 +42,7 @@ Each exercise documents my troubleshooting process, the commands I used, how I r
 - [OSPF Routing Issues](troubleshooting/05-ospf.md)
 - [DNS and DHCP Issues](troubleshooting/06-dns-and-dhcp.md)
 - [Network Services Troubleshooting](troubleshooting/07-network-services.md)
-
+- [08 - OSPFv3 Routing](troubleshooting/08-ospfv3-routing.md)
 
 
 ## Network Topology
