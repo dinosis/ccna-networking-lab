@@ -67,6 +67,18 @@ The external networks are documentation address ranges used to simulate the inte
 
 Addresses .1 through .49 are excluded in each of these subnets. The ranges show addresses eligible for DHCP allocation, not necessarily currently available leases. Guest-PC received 192.168.30.50/24 with gateway 192.168.30.1 and DNS server 198.51.100.10. The original configuration contained a separate incomplete GUEST-LAN pool; its removal has not been independently confirmed. DNS is enabled on Internet-Server. The A record resolves correctly; CNAME resolution remains unconfirmed.
 
+## Wireless Infrastructure and Client Addresses
+
+| Device | IPv4 address | Default gateway | VLAN | Assignment |
+| --- | --- | --- | --- | --- |
+| HQ-WLC | 192.168.40.4/24 | 192.168.40.1 | 40 | Static |
+| HQ-LAP | 192.168.40.51/24 | 192.168.40.1 | 40 | DHCP (observed lease) |
+| Guest-Laptop (Wireless0) | 192.168.30.52/24 | 192.168.30.1 | 30 | DHCP (observed lease) |
+
+HQ-WLC has a WLAN named CAFE-WLC-TEST mapped to VLAN 30. HQ-SW1 ports Fa0/20 and Fa0/21 are 802.1Q trunks with native VLAN 40 and allowed VLANs 30 and 40. The device-to-port mapping, AP registration and client SSID association still need to be confirmed. The laptop uses DNS server 198.51.100.10.
+
+Guest-Laptop also showed IPv6 address `2001:DB8:30:0:201:C7FF:FE00:7257`, link-local address `FE80::201:C7FF:FE00:7257`, and IPv6 default gateway `FE80::1`. This address is consistent with SLAAC; the IPv6 client configuration and routing tests will be reviewed separately.
+
 ## IPv6 Addressing (HQ-R1)
 
 | Connection | Interface | IPv6 prefix | Interface address | Link-local address |
@@ -82,7 +94,7 @@ IPv6 unicast routing is enabled on HQ-R1. These are the IPv6 addresses shown in 
 
 - HSRP-PC final IP settings and router roles after the latest failover test.
 - Switch management addresses.
-- Wireless controller, access point and network controller addressing.
+- Network controller addressing; wireless AP registration, client SSID association and exact switch-port mapping.
 - Branch DHCP settings, default routes and IPv6 addresses.
 - Confirm the duplicate Guest DHCP pool was removed.
 - Resolve the remaining CNAME lookup issue.
