@@ -73,9 +73,13 @@ ping 198.51.100.10
 
 These tests confirmed wireless client connectivity in the Guest subnet, access to the simulated internet and the expected restriction on reaching the Employee gateway. The laptop also had a global IPv6 address in the 2001:DB8:30::/64 prefix and a link-local default gateway of FE80::1.
 
+## Wireless Association Verification
+
+I opened Desktop > PC Wireless on Guest-Laptop and checked Link Information. The connected SSID was CAFE-WLC-TEST, the security type was WPA2-Personal, and the IPv4 address was 192.168.30.52. This confirmed the client was connected to the intended wireless network.
+
 ## Remaining Verification
 
-HQ-LAP received a valid management address through DHCP, but its Primary Controller field displays 0.0.0.0. This does not by itself establish whether the AP has joined a controller. I still need to confirm HQ-LAP is registered with HQ-WLC and that Guest-Laptop is associated with CAFE-WLC-TEST rather than the standalone Guest-AP. The ping results alone cannot distinguish these two wireless paths. The precise device-to-port mapping of Fa0/20 and Fa0/21 has not been rechecked.
+HQ-LAP received a valid management address through DHCP, but its Primary Controller field displays 0.0.0.0. This does not by itself establish whether the AP has joined a controller. I tried opening `https://192.168.40.4` from IT-PC to check the controller's registered access points, but the browser displayed Server Reset Connection. The cause has not been confirmed. Direct confirmation of AP registration and the exact device-to-port mapping of Fa0/20 and Fa0/21 are still pending. The successful client tests and SSID association do not by themselves verify controller registration.
 
 ## What I Learned
 
