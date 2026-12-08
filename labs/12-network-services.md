@@ -8,7 +8,7 @@ Add dedicated servers to the network and learn how devices access services such 
 
 I added HQ-WEB-SERVER and HQ-MGMT-SERVER to VLAN 70 (SERVERS). Both servers use static IP addresses so their addresses remain consistent when clients or network devices need to reach them.
 
-| Device | IP address | Subnet mask | Intended gateway |
+| Device | IP address | Subnet mask | Default gateway |
 | --- | --- | --- | --- |
 | HQ-WEB-SERVER | 192.168.70.10 | 255.255.255.0 | 192.168.70.1 |
 | HQ-MGMT-SERVER | 192.168.70.20 | 255.255.255.0 | 192.168.70.1 |
@@ -54,19 +54,31 @@ ip dhcp pool IT-LAN
 exit
 ```
 
-DHCP can provide a client with a DNS server address in addition to its IP address, subnet mask and default gateway. DNS resolves names into IP addresses. The DNS service and records on Internet-Server still need to be checked and tested.
+DHCP can provide a client with a DNS server address in addition to its IP address, subnet mask and default gateway. DNS resolves names into IP addresses. DNS is enabled on Internet-Server. I checked the following records:
+
+| Name | Type | Value |
+| --- | --- | --- |
+| www.internet.test | A | 198.51.100.10 |
+| cafe.internet.test | CNAME | www.internet.test |
+
+An A record maps a hostname to an IPv4 address. A CNAME record points a hostname to another hostname.
+
+After reviewing the Guest DHCP configuration, I renewed the client's DHCP settings. Guest-PC received the DNS server address 198.51.100.10. The intended correction was to add the DNS setting to GUESTS-LAN and remove the incomplete GUEST-LAN pool. The current client settings are confirmed, but I have not rechecked the router's pool list.
 
 ## Configuration Issues Found During Review
 
-- HQ-WEB-SERVER had a default gateway of 198.168.70.1 instead of 192.168.70.1. The correct gateway is the HQ-R1 subinterface for VLAN 70. The correction and retest are pending.
-- The Guest DHCP network is configured under GUESTS-LAN, but its DNS setting was placed in a separate pool named GUEST-LAN. The DNS setting needs to be moved into GUESTS-LAN after confirming the DNS service on Internet-Server.
+- HQ-WEB-SERVER had a default gateway of 198.168.70.1 instead of 192.168.70.1. The correct gateway is the HQ-R1 subinterface for VLAN 70. I corrected the gateway and repeated the external HTTP test successfully. The external ping was still blocked as expected.
+- The Guest DHCP network is configured under GUESTS-LAN, but its DNS setting was placed in a separate pool named GUEST-LAN. The client now receives the correct DNS address. See the [DHCP and DNS troubleshooting notes](../troubleshooting/06-dns-and-dhcp.md).
 
 ## Verification
 
 - Confirmed both servers have static IPv4 addresses in VLAN 70.
 - Confirmed the VLAN 70 router subinterface and OSPF network statement in the running configuration.
-- Previously verified external HTTP access through static NAT.
-- Internal HTTP access, DNS name resolution and the configuration corrections still need to be tested.
+- Verified external HTTP access through static NAT after correcting the web server gateway.
+- Confirmed Guest-PC received 192.168.30.50/24, gateway 192.168.30.1 and DNS server 198.51.100.10 through DHCP.
+- Ran `nslookup www.internet.test` from Guest-PC and received 198.51.100.10 from the DNS server.
+- Ran `nslookup cafe.internet.test`. The output was inconsistent and the browser reported that the hostname could not be resolved. The CNAME record is configured but successful resolution is not confirmed.
+- Internal HTTP access has not been separately verified.
 
 ## What I Learned
 
