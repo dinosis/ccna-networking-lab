@@ -28,6 +28,7 @@ I'm using Cisco Packet Tracer to configure devices, test network connectivity, t
 - [16 - Network Automation and Network Controller](labs/16-network-automation.md)
 - [17 - IPv6 Addressing and SLAAC](labs/17-ipv6-and-slaac.md)
 - [18 - OSPFv3](labs/18-ospfv3.md)
+- [19 - IPv6 Access Control Lists](labs/19-ipv6-access-control-lists.md)
 
 ## Troubleshooting Exercises
 
