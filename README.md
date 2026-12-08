@@ -29,7 +29,8 @@ I'm using Cisco Packet Tracer to configure devices, test network connectivity, t
 - [17 - IPv6 Addressing and SLAAC](labs/17-ipv6-and-slaac.md)
 - [18 - OSPFv3](labs/18-ospfv3.md)
 - [19 - IPv6 Access Control Lists](labs/19-ipv6-access-control-lists.md)
-
+20. [Site-to-Site IPsec VPN](labs/20-site-to-site-ipsec-vpn.md)
+  
 ## Troubleshooting Exercises
 
 Throughout this project, I've intentionally created network problems to practice identifying, isolating and resolving issues.
