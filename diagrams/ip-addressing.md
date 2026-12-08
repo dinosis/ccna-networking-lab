@@ -75,9 +75,18 @@ Addresses .1 through .49 are excluded in each of these subnets. The ranges show 
 | HQ-LAP | 192.168.40.51/24 | 192.168.40.1 | 40 | DHCP (observed lease) |
 | Guest-Laptop (Wireless0) | 192.168.30.52/24 | 192.168.30.1 | 30 | DHCP (observed lease) |
 
-HQ-WLC has a WLAN named CAFE-WLC-TEST mapped to VLAN 30. HQ-SW1 ports Fa0/20 and Fa0/21 are 802.1Q trunks with native VLAN 40 and allowed VLANs 30 and 40. The device-to-port mapping, AP registration and client SSID association still need to be confirmed. The laptop uses DNS server 198.51.100.10.
+HQ-WLC has a WLAN named CAFE-WLC-TEST mapped to VLAN 30. HQ-SW1 ports Fa0/20 and Fa0/21 are 802.1Q trunks with native VLAN 40 and allowed VLANs 30 and 40. Guest-Laptop was confirmed to be connected to CAFE-WLC-TEST using WPA2-Personal. The device-to-port mapping and AP registration still need to be confirmed. HTTPS access to the WLC returned Server Reset Connection. The laptop uses DNS server 198.51.100.10.
 
 Guest-Laptop also showed IPv6 address `2001:DB8:30:0:201:C7FF:FE00:7257`, link-local address `FE80::201:C7FF:FE00:7257`, and IPv6 default gateway `FE80::1`. This address is consistent with SLAAC; the IPv6 client configuration and routing tests will be reviewed separately.
+
+## Network Management Devices
+
+| Device | IPv4 address | Default gateway | Assignment / notes |
+| --- | --- | --- | --- |
+| HQ-NC1 Gi0/0 | 192.168.40.52/24 | 192.168.40.1 | DHCP (observed lease); DNS 198.51.100.10 |
+| HQ-SW1 | 192.168.40.2 | Not rechecked | Hostname and IP confirmed in controller inventory; mask and interface not independently checked |
+
+HQ-NC1 Gi0/1 has no configured IPv4 address. The controller inventory also lists 192.168.40.55, but the device identity has not been confirmed. Dynamic addresses can change when leases are renewed.
 
 ## IPv6 Addressing (HQ-R1)
 
@@ -93,8 +102,8 @@ IPv6 unicast routing is enabled on HQ-R1. These are the IPv6 addresses shown in 
 ## Still to Confirm
 
 - HSRP-PC final IP settings and router roles after the latest failover test.
-- Switch management addresses.
-- Network controller addressing; wireless AP registration, client SSID association and exact switch-port mapping.
+- Remaining switch management addresses and HQ-SW1 management interface details.
+- Wireless AP registration and exact switch-port mapping; identity of 192.168.40.55.
 - Branch DHCP settings, default routes and IPv6 addresses.
 - Confirm the duplicate Guest DHCP pool was removed.
 - Resolve the remaining CNAME lookup issue.
