@@ -76,6 +76,8 @@ ping 2001:DB8:50:0:20C:CFFF:FE86:80E
 
 Both tests succeeded with 4/4 replies and 0% packet loss. No extra static routes or permanent configuration changes were needed.
 
+I later checked LGC-R1 using `show ipv6 route`. Its routing table contained 9 entries and the Phyllo LAN route was present as an OSPF route with metric 3 via FE80::5 on Gi0/0. This confirmed route propagation to the other branch. Direct branch-to-branch connectivity was not tested.
+
 ## Lessons Learned
 
 - If one remote network is unreachable, test another remote network and the local gateway to help isolate the problem.
