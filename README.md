@@ -46,6 +46,8 @@ Each exercise documents my troubleshooting process, the commands I used, how I r
 This is the current state of my network in Cisco Packet Tracer.
 
 ![Network Topology](diagrams/topology.png)
+[Network IP Addressing and VLAN Plan](diagrams/ip-addressing.md)
+
 
 ## Packet Tracer File
 
