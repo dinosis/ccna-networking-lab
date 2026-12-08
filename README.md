@@ -36,6 +36,9 @@ Each exercise documents my troubleshooting process, the commands I used, how I r
 - [DHCP Issues](troubleshooting/03-dhcp.md)
 - [Access Control List Issues](troubleshooting/04-acls.md)
 - [OSPF Routing Issues](troubleshooting/05-ospf.md)
+- [DNS and DHCP Issues](troubleshooting/06-dns-and-dhcp.md)
+- [Network Services Troubleshooting](troubleshooting/07-network-services.md)
+
 
 
 ## Network Topology
