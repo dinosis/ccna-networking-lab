@@ -77,7 +77,7 @@ Addresses .1 through .49 are excluded in each of these subnets. The ranges show 
 
 HQ-WLC has a WLAN named CAFE-WLC-TEST mapped to VLAN 30. HQ-SW1 ports Fa0/20 and Fa0/21 are 802.1Q trunks with native VLAN 40 and allowed VLANs 30 and 40. Guest-Laptop was confirmed to be connected to CAFE-WLC-TEST using WPA2-Personal. The device-to-port mapping and AP registration still need to be confirmed. HTTPS access to the WLC returned Server Reset Connection. The laptop uses DNS server 198.51.100.10.
 
-Guest-Laptop also showed IPv6 address `2001:DB8:30:0:201:C7FF:FE00:7257`, link-local address `FE80::201:C7FF:FE00:7257`, and IPv6 default gateway `FE80::1`. This address is consistent with SLAAC; the IPv6 client configuration and routing tests will be reviewed separately.
+Guest-Laptop also showed IPv6 address `2001:DB8:30:0:201:C7FF:FE00:7257`, link-local address `FE80::201:C7FF:FE00:7257`, and IPv6 default gateway `FE80::1`. This address is consistent with SLAAC; see the IPv6 Client Addressing section below.
 
 ## Network Management Devices
 
@@ -88,22 +88,47 @@ Guest-Laptop also showed IPv6 address `2001:DB8:30:0:201:C7FF:FE00:7257`, link-l
 
 HQ-NC1 Gi0/1 has no configured IPv4 address. The controller inventory also lists 192.168.40.55, but the device identity has not been confirmed. Dynamic addresses can change when leases are renewed.
 
-## IPv6 Addressing (HQ-R1)
+## IPv6 Router Addressing
 
-| Connection | Interface | IPv6 prefix | Interface address | Link-local address |
-| --- | --- | --- | --- | --- |
-| Employees | Gi0/0.10 | 2001:DB8:10::/64 | 2001:DB8:10::1/64 | FE80::1 |
-| Guests | Gi0/0.30 | 2001:DB8:30::/64 | 2001:DB8:30::1/64 | FE80::1 |
-| HQ - Phyllo | Gi0/1 | 2001:DB8:0:1::/64 | 2001:DB8:0:1::1/64 | FE80::1 |
-| HQ - LGC | Gi0/2 | 2001:DB8:0:2::/64 | 2001:DB8:0:2::1/64 | FE80::5 |
+| Router | Connection | Interface | IPv6 prefix | Interface address | Link-local address |
+| --- | --- | --- | --- | --- | --- |
+| HQ-R1 | Employees | Gi0/0.10 | 2001:DB8:10::/64 | 2001:DB8:10::1/64 | FE80::1 |
+| HQ-R1 | Guests | Gi0/0.30 | 2001:DB8:30::/64 | 2001:DB8:30::1/64 | FE80::1 |
+| HQ-R1 | HQ - Phyllo | Gi0/1 | 2001:DB8:0:1::/64 | 2001:DB8:0:1::1/64 | FE80::1 |
+| HQ-R1 | HQ - LGC | Gi0/2 | 2001:DB8:0:2::/64 | 2001:DB8:0:2::1/64 | FE80::5 |
+| Phyllo-R1 | HQ - Phyllo | Gi0/0 | 2001:DB8:0:1::/64 | 2001:DB8:0:1::2/64 | FE80::2 |
+| Phyllo-R1 | Phyllo LAN | Gi0/1 | 2001:DB8:50::/64 | 2001:DB8:50::1/64 | FE80::1 |
+| LGC-R1 | HQ - LGC | Gi0/0 | 2001:DB8:0:2::/64 | 2001:DB8:0:2::2/64 | FE80::6 |
+| LGC-R1 | LGC LAN | Gi0/1 | 2001:DB8:60::/64 | 2001:DB8:60::1/64 | FE80::1 |
 
-IPv6 unicast routing is enabled on HQ-R1. These are the IPv6 addresses shown in its running configuration. Branch and client IPv6 settings still need to be confirmed. The 2001:DB8::/32 prefix is reserved for documentation.
+IPv6 unicast routing is enabled on all three routers. The 2001:DB8::/32 prefix is reserved for documentation.
+
+## IPv6 Client Addressing
+
+| Client | IPv6 address | Link-local address | IPv6 default gateway |
+| --- | --- | --- | --- |
+| Employee-PC-1 | 2001:DB8:10:0:260:47FF:FE14:8898 | FE80::260:47FF:FE14:8898 | FE80::1 |
+| Phyllo-PC1 | 2001:DB8:50:0:20C:CFFF:FE86:80E | FE80::20C:CFFF:FE86:80E | FE80::1 |
+| Guest-PC | 2001:DB8:30:0:2E0:B0FF:FE19:3991 | FE80::2E0:B0FF:FE19:3991 | FE80::1 |
+| Guest-Laptop | 2001:DB8:30:0:201:C7FF:FE00:7257 | FE80::201:C7FF:FE00:7257 | FE80::1 |
+
+These observed addresses are consistent with SLAAC and modified EUI-64. They are not static reservations. The final IPv6 settings of LGC-PC1 have not been reviewed.
+
+## IPv6 Routing
+
+| Router | Existing IPv6 static default route |
+| --- | --- |
+| Phyllo-R1 | ::/0 via FE80::1, Gi0/0 |
+| LGC-R1 | ::/0 via FE80::5, Gi0/0 |
+| HQ-R1 | None shown |
+
+OSPFv3 process 10, area 0, is configured on both WAN links and the Employee, Phyllo and LGC LAN interfaces. The Guest IPv6 LAN is directly connected to HQ-R1 but is not enabled for OSPFv3. Following the OSPFv3 process reset on Phyllo-R1, HQ-R1 learned both branch LAN prefixes dynamically. Employee-PC-1 successfully reached the Phyllo gateway and Phyllo-PC1 after the reset.
 
 ## Still to Confirm
 
 - HSRP-PC final IP settings and router roles after the latest failover test.
 - Remaining switch management addresses and HQ-SW1 management interface details.
 - Wireless AP registration and exact switch-port mapping; identity of 192.168.40.55.
-- Branch DHCP settings, default routes and IPv6 addresses.
+- Branch DHCP operation (including LGC DHCP relay), LGC-PC1 IPv6 settings and final LGC-R1 OSPFv3 routing table.
 - Confirm the duplicate Guest DHCP pool was removed.
 - Resolve the remaining CNAME lookup issue.
