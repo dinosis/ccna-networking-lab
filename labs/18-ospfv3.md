@@ -102,7 +102,14 @@ Phyllo-R1 learned the following routes via FE80::1 on Gi0/0:
 
 From Employee-PC-1, I confirmed that the HQ gateway and LGC LAN gateway were reachable. After the OSPFv3 reset, I retested the Phyllo gateway and Phyllo-PC1. Both returned four replies with 0% packet loss.
 
-LGC-R1's routing table was not rechecked after the reset, so its final learned Phyllo route and direct branch-to-branch connectivity remain unverified.
+I also checked LGC-R1's routing table after the reset. It contained 9 entries, including the following OSPFv3 route:
+
+```text
+O 2001:DB8:50::/64 [110/3]
+  via FE80::5, GigabitEthernet0/0
+```
+
+This confirmed that LGC-R1 learned the Phyllo LAN prefix through HQ-R1. Direct branch-to-branch connectivity was not tested.
 
 ## What I Learned
 
