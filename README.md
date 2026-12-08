@@ -19,6 +19,10 @@ I'm using Cisco Packet Tracer to configure devices, test network connectivity, t
 - [07 - EtherChannel and LACP](labs/07-etherchannel.md)
 - [08 - WAN and Static Routing](labs/08-wan-and-static-routing.md)
 - [09 - OSPF](labs/09-ospf.md)
+- [10 - Internet Connectivity and Default Routing](labs/10-internet-connectivity.md)
+- [11 - NAT and PAT](labs/11-nat-and-pat.md)
+- [12 - Network Services](labs/12-network-services.md)
+- [13 - Network Management](labs/13-network-management.md)
 - [14 - HSRP and Gateway Redundancy](labs/14-hsrp.md)
 
 ## Troubleshooting Exercises
